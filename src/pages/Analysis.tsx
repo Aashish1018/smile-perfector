@@ -1,29 +1,48 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Upload, RefreshCw, Download, Share2, CalendarDays } from "lucide-react";
+import { Upload, RefreshCw, BarChart3, Sparkles, Clock, Settings, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import AuthModal from "@/components/AuthModal";
-import SmileScoreCard from "@/components/analysis/SmileScoreCard";
-import TreatmentCards from "@/components/analysis/TreatmentCards";
-import TreatmentPlan from "@/components/analysis/TreatmentPlan";
+import AnalysisSidebar from "@/components/analysis/AnalysisSidebar";
+import ScorePanel from "@/components/analysis/ScorePanel";
+import JawSymmetryCard from "@/components/analysis/JawSymmetryCard";
+import RecommendedTreatment from "@/components/analysis/RecommendedTreatment";
 import BeforeAfterSlider from "@/components/analysis/BeforeAfterSlider";
 import { generateMockAnalysis, type AnalysisResult } from "@/lib/mockAnalysis";
 
 const Analysis = () => {
   const [authOpen, setAuthOpen] = useState(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [selectedTreatments, setSelectedTreatments] = useState<Set<string>>(new Set(["whitening", "alignment"]));
   const [activeTab, setActiveTab] = useState("whitening");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Check for uploaded photo from landing page
+  useEffect(() => {
+    const stored = sessionStorage.getItem("uploadedPhoto");
+    if (stored) {
+      sessionStorage.removeItem("uploadedPhoto");
+      setImageUrl(stored);
+      setAnalyzing(true);
+      // Create a fake file for the mock analysis
+      fetch(stored)
+        .then((res) => res.blob())
+        .then((blob) => {
+          const file = new File([blob], "upload.jpg", { type: "image/jpeg" });
+          return generateMockAnalysis(file);
+        })
+        .then((res) => {
+          setResult(res);
+          setAnalyzing(false);
+        });
+    }
+  }, []);
+
   const handleFile = useCallback(async (file: File) => {
-    setImageFile(file);
-    setImageUrl(URL.createObjectURL(file));
+    const url = URL.createObjectURL(file);
+    setImageUrl(url);
     setAnalyzing(true);
     setResult(null);
     const res = await generateMockAnalysis(file);
@@ -45,15 +64,6 @@ const Analysis = () => {
     if (f) handleFile(f);
   };
 
-  const toggleTreatment = (id: string) => {
-    setSelectedTreatments((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const tabs = [
     { id: "whitening", label: "Whitening" },
     { id: "alignment", label: "Alignment" },
@@ -69,144 +79,140 @@ const Analysis = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar onLoginClick={() => setAuthOpen(true)} />
+    <div className="min-h-screen bg-background flex">
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
 
-      <main className="pt-24 pb-16">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-8">
-            {/* LEFT PANEL */}
-            <div className="space-y-6">
-              {!imageUrl ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={onDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="glass-card p-12 border-2 border-dashed border-border hover:border-primary/40 transition-colors cursor-pointer text-center"
-                >
-                  <Upload className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    Drop your smile photo here, or click to browse
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Accepted formats: JPG, PNG, WEBP. Max 10MB.
-                  </p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={onFileChange}
-                    className="hidden"
-                    aria-label="Upload photo"
-                  />
-                </motion.div>
-              ) : (
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                  {analyzing ? (
-                    <div className="glass-card p-12 text-center">
-                      <div className="w-16 h-16 rounded-full border-4 border-primary/30 border-t-primary animate-spin mx-auto mb-4" />
-                      <p className="text-foreground font-medium">Analyzing your smile...</p>
-                      <p className="text-sm text-muted-foreground mt-1">This takes just a moment</p>
-                    </div>
-                  ) : (
-                    <>
-                      <BeforeAfterSlider
-                        beforeSrc={imageUrl}
-                        afterFilter={cssFilters[activeTab]}
-                      />
-                      <div className="flex items-center gap-2">
-                        {tabs.map((t) => (
-                          <button
-                            key={t.id}
-                            onClick={() => setActiveTab(t.id)}
-                            className={`flex-1 py-2.5 text-sm font-medium rounded-[12px] transition-all ${
-                              activeTab === t.id
-                                ? "bg-primary text-primary-foreground"
-                                : "glass-card text-muted-foreground hover:text-foreground"
-                            }`}
-                            aria-label={`View ${t.label} simulation`}
-                          >
-                            {t.label}
-                          </button>
-                        ))}
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setImageUrl(null);
-                          setImageFile(null);
-                          setResult(null);
-                        }}
-                        aria-label="Re-upload photo"
-                      >
-                        <RefreshCw className="h-4 w-4 mr-1" /> Re-upload
-                      </Button>
-                    </>
-                  )}
-                </motion.div>
-              )}
+      {/* Sidebar */}
+      <AnalysisSidebar
+        collapsed={sidebarCollapsed}
+        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+        onSave={() => setAuthOpen(true)}
+      />
 
-              {/* 3D placeholder */}
-              {result && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-6 text-center">
-                  <div className="w-24 h-24 mx-auto mb-3 rounded-full bg-secondary flex items-center justify-center">
-                    <svg viewBox="0 0 64 64" className="w-12 h-12 text-primary" fill="none" stroke="currentColor" strokeWidth="2">
-                      <ellipse cx="32" cy="32" rx="16" ry="24" />
-                      <ellipse cx="32" cy="32" rx="8" ry="16" />
-                      <line x1="16" y1="32" x2="48" y2="32" />
-                    </svg>
-                  </div>
-                  <p className="font-semibold text-foreground">3D Overlay — Coming Soon</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Full 3D overlay will be available in the next update.
-                  </p>
-                </motion.div>
-              )}
+      {/* Main Content */}
+      <main className="flex-1 min-h-screen overflow-y-auto">
+        <div className="p-6 lg:p-8">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Smile Analysis</h1>
+              <p className="text-sm text-muted-foreground mt-1">AI-powered dental assessment</p>
             </div>
-
-            {/* RIGHT PANEL */}
-            <div className="space-y-6">
-              {result ? (
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-                  <SmileScoreCard result={result} />
-                  <TreatmentCards
-                    treatments={result.treatments}
-                    selected={selectedTreatments}
-                    onToggle={toggleTreatment}
-                  />
-                  <TreatmentPlan
-                    treatments={result.treatments}
-                    selected={selectedTreatments}
-                  />
-
-                  {/* Action Buttons */}
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Button variant="accent" size="lg" className="flex-1" onClick={() => setAuthOpen(true)} aria-label="Save my results">
-                      <Download className="h-4 w-4 mr-1" /> Save My Results
-                    </Button>
-                    <Button variant="outline" size="lg" className="flex-1" aria-label="Share results">
-                      <Share2 className="h-4 w-4 mr-1" /> Share Results
-                    </Button>
-                    <Button variant="outline" size="lg" className="flex-1" aria-label="Book a dentist">
-                      <CalendarDays className="h-4 w-4 mr-1" /> Book a Dentist
-                    </Button>
-                  </div>
-                </motion.div>
-              ) : !imageUrl ? (
-                <div className="glass-card p-12 text-center">
-                  <p className="text-muted-foreground">Upload a photo to see your smile analysis</p>
-                </div>
-              ) : null}
-            </div>
+            <Button variant="accent" size="sm" onClick={() => setAuthOpen(true)} aria-label="Save plan">
+              Save Plan
+            </Button>
           </div>
+
+          {!imageUrl ? (
+            /* Upload State */
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-2xl mx-auto"
+            >
+              <div
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={onDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className="glass-card p-16 border-2 border-dashed border-border hover:border-primary/40 transition-colors cursor-pointer text-center"
+              >
+                <Upload className="h-14 w-14 text-primary mx-auto mb-5" />
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  Upload Your Smile Photo
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Drag and drop or click to browse. JPG, PNG, WEBP (Max 10MB).
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={onFileChange}
+                  className="hidden"
+                  aria-label="Upload photo"
+                />
+              </div>
+            </motion.div>
+          ) : analyzing ? (
+            /* Analyzing State */
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="max-w-md mx-auto text-center py-20"
+            >
+              <div className="w-20 h-20 rounded-full border-4 border-primary/30 border-t-primary animate-spin mx-auto mb-6" />
+              <p className="text-lg font-semibold text-foreground">Analyzing your smile...</p>
+              <p className="text-sm text-muted-foreground mt-2">Our AI is processing your photo</p>
+            </motion.div>
+          ) : (
+            /* Results */
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6"
+            >
+              {/* Header: Before & After */}
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-foreground">Before & After Transformation</h2>
+                <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                  <Sparkles className="h-3 w-3" />
+                  Full HD AI Enhanced
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-5 gap-6">
+                {/* Left: Before/After + Tabs */}
+                <div className="lg:col-span-3 space-y-4">
+                  <BeforeAfterSlider
+                    beforeSrc={imageUrl!}
+                    afterFilter={cssFilters[activeTab]}
+                  />
+                  <div className="flex items-center gap-2">
+                    {tabs.map((t) => (
+                      <button
+                        key={t.id}
+                        onClick={() => setActiveTab(t.id)}
+                        className={`flex-1 py-2.5 text-sm font-medium rounded-[12px] transition-all ${
+                          activeTab === t.id
+                            ? "bg-primary text-primary-foreground"
+                            : "glass-card text-muted-foreground hover:text-foreground"
+                        }`}
+                        aria-label={`View ${t.label} simulation`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setImageUrl(null);
+                      setResult(null);
+                    }}
+                    aria-label="Re-upload photo"
+                  >
+                    <RefreshCw className="h-4 w-4 mr-1" /> Re-upload
+                  </Button>
+                </div>
+
+                {/* Right: Scores */}
+                <div className="lg:col-span-2 space-y-4">
+                  {result && <ScorePanel result={result} />}
+                </div>
+              </div>
+
+              {/* Bottom Row */}
+              {result && (
+                <div className="grid lg:grid-cols-2 gap-6">
+                  <JawSymmetryCard />
+                  <RecommendedTreatment onBook={() => setAuthOpen(true)} />
+                </div>
+              )}
+            </motion.div>
+          )}
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };

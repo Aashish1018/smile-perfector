@@ -1,39 +1,97 @@
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Play, Camera, Bot, Sparkles, SlidersHorizontal, Layers, Activity, DollarSign, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Camera, Cpu, Eye, Sun, Lightbulb, Shield, Clock, Upload, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AuthModal from "@/components/AuthModal";
-import smileBefore from "@/assets/smile-before.jpg";
-import smileAfter from "@/assets/smile-after.jpg";
-import dentistDashboard from "@/assets/dentist-dashboard.jpg";
+import heroSmile from "@/assets/hero-smile.jpg";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" as const },
+    transition: { delay: i * 0.12, duration: 0.5, ease: "easeOut" as const },
   }),
 };
 
 const steps = [
-  { icon: Camera, num: "01", title: "Upload Your Photo", desc: "Take or upload a clear front-facing photo of your smile" },
-  { icon: Bot, num: "02", title: "AI Analyzes Your Teeth", desc: "Our model scores alignment, whiteness, gaps, and more" },
-  { icon: Sparkles, num: "03", title: "See Your Ideal Smile", desc: "Get a simulation, treatment plan, and cost estimate instantly" },
+  {
+    icon: Camera,
+    title: "Capture Your Photo",
+    desc: "Take a simple front-facing photo with a natural, relaxed smile.",
+  },
+  {
+    icon: Cpu,
+    title: "AI Analysis",
+    desc: "Our AI identifies dental geometry and scores alignment, whiteness, symmetry and more.",
+  },
+  {
+    icon: Eye,
+    title: "View Result",
+    desc: "Instant access to a high-fidelity visualization of your future smile to share with your dentist.",
+  },
 ];
 
-const features = [
-  { icon: SlidersHorizontal, title: "Before/After Slider", desc: "Interactive drag comparison of current vs. simulated smile" },
-  { icon: Layers, title: "4 Transformation Types", desc: "Whitening, alignment, veneers, gap correction previewed simultaneously" },
-  { icon: Activity, title: "Dental Health Score", desc: "AI-generated score out of 100 with category breakdowns" },
-  { icon: DollarSign, title: "Treatment Cost Estimates", desc: "Ballpark pricing for recommended procedures" },
+const whyCards = [
+  {
+    icon: CheckCircle,
+    title: "Clinical Precision",
+    desc: "Set precise goals with your dentist using AI-powered analysis.",
+  },
+  {
+    icon: Lightbulb,
+    title: "Shared Vision",
+    desc: "Share your simulation with your dental professional for aligned expectations.",
+  },
+  {
+    icon: Shield,
+    title: "Reduce Uncertainty",
+    desc: "See results before committing to procedures. Privacy focused & secure data handling.",
+  },
+];
+
+const tips = [
+  "Natural Lighting",
+  "Straight On View",
+  "Relaxed Smile",
 ];
 
 const Index = () => {
   const [authOpen, setAuthOpen] = useState(false);
+  const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileUpload = useCallback(
+    (file: File) => {
+      if (file && file.type.startsWith("image/")) {
+        // Store file in sessionStorage as data URL for the analysis page
+        const reader = new FileReader();
+        reader.onload = () => {
+          sessionStorage.setItem("uploadedPhoto", reader.result as string);
+          navigate("/analysis");
+        };
+        reader.readAsDataURL(file);
+      }
+    },
+    [navigate]
+  );
+
+  const onDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files[0];
+      if (f) handleFileUpload(f);
+    },
+    [handleFileUpload]
+  );
+
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f) handleFileUpload(f);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -41,30 +99,45 @@ const Index = () => {
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        <div className="hero-blob top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+      <section className="relative pt-32 pb-24 overflow-hidden">
+        <div className="hero-blob top-1/3 left-1/4 -translate-x-1/2 -translate-y-1/2" />
         <div className="container mx-auto px-4 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div initial="hidden" animate="visible" className="max-w-xl">
-              <motion.h1 variants={fadeUp} custom={0} className="text-4xl md:text-6xl font-extrabold leading-tight text-foreground">
-                See Your Perfect Smile <span className="text-primary">Before You Start</span>
+              <motion.h1
+                variants={fadeUp}
+                custom={0}
+                className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-foreground"
+              >
+                Your Future Smile, <span className="text-primary">Visualized.</span>
               </motion.h1>
-              <motion.p variants={fadeUp} custom={1} className="mt-5 text-lg text-muted-foreground leading-relaxed">
-                Upload a photo. Our AI analyzes your teeth and simulates your ideal smile in seconds — whitened, aligned, and perfected.
+              <motion.p
+                variants={fadeUp}
+                custom={1}
+                className="mt-5 text-lg text-muted-foreground leading-relaxed"
+              >
+                Experience the power of AI-driven dental simulations. See your perfect, confident smile before you even start your journey.
               </motion.p>
               <motion.div variants={fadeUp} custom={2} className="mt-8 flex flex-wrap gap-4">
                 <Link to="/analysis">
-                  <Button variant="accent" size="xl" aria-label="Simulate my smile">
-                    Simulate My Smile
+                  <Button variant="accent" size="xl" aria-label="Start simulation">
+                    Start Simulation
                   </Button>
                 </Link>
-                <Button variant="outline" size="xl" aria-label="Watch demo">
-                  <Play className="h-5 w-5 mr-1" /> Watch Demo
+                <Button variant="outline" size="xl" onClick={() => setAuthOpen(true)} aria-label="Sign in">
+                  Sign In
                 </Button>
               </motion.div>
-              <motion.p variants={fadeUp} custom={3} className="mt-6 text-sm text-muted-foreground">
-                ✦ Trusted by 12,000+ users and 500+ dental clinics
-              </motion.p>
+              <motion.div variants={fadeUp} custom={3} className="mt-8 flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-primary" />
+                  <span className="text-sm text-muted-foreground">Instant results in under 60 seconds</span>
+                </div>
+              </motion.div>
+              <motion.div variants={fadeUp} custom={4} className="mt-3 flex items-center gap-2">
+                <Shield className="h-4 w-4 text-primary" />
+                <span className="text-sm text-muted-foreground">Privacy focused & secure data handling</span>
+              </motion.div>
             </motion.div>
 
             <motion.div
@@ -73,22 +146,21 @@ const Index = () => {
               transition={{ delay: 0.3, duration: 0.6 }}
               className="relative"
             >
-              <div className="glass-card p-2 overflow-hidden">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[12px] flex">
-                  <div className="w-1/2 overflow-hidden">
-                    <img src={smileBefore} alt="Before smile" className="w-full h-full object-cover" />
+              <div className="glass-card p-3 overflow-hidden">
+                <div className="relative aspect-square overflow-hidden rounded-[12px]">
+                  <img
+                    src={heroSmile}
+                    alt="AI smile visualization"
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Overlay gradient on bottom */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <p className="text-sm font-semibold text-foreground">Precision at every step</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Our proprietary AI engine analyzes your unique facial structure to generate high-fidelity smile simulations.
+                    </p>
                   </div>
-                  <div className="w-1/2 overflow-hidden">
-                    <img src={smileAfter} alt="After smile simulation" className="w-full h-full object-cover" />
-                  </div>
-                  {/* Center divider */}
-                  <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-primary -translate-x-1/2 z-10">
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full accent-gradient flex items-center justify-center shadow-lg">
-                      <SlidersHorizontal className="h-4 w-4 text-primary-foreground" />
-                    </div>
-                  </div>
-                  <div className="absolute bottom-4 left-4 bg-background/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium text-foreground">Before</div>
-                  <div className="absolute bottom-4 right-4 bg-primary/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium text-primary-foreground">After</div>
                 </div>
               </div>
             </motion.div>
@@ -100,17 +172,116 @@ const Index = () => {
       <section id="how-it-works" className="py-20">
         <div className="container mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-14">
-            <motion.h2 variants={fadeUp} custom={0} className="text-3xl md:text-4xl font-bold text-foreground">
+            <motion.h2
+              variants={fadeUp}
+              custom={0}
+              className="text-3xl md:text-4xl font-bold text-foreground"
+            >
               How It Works
             </motion.h2>
             <motion.p variants={fadeUp} custom={1} className="mt-3 text-muted-foreground max-w-lg mx-auto">
-              Three simple steps to your perfect smile simulation
+              Three simple steps to see your future smile
             </motion.p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-6">
             {steps.map((s, i) => (
               <motion.div
-                key={s.num}
+                key={s.title}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                variants={fadeUp}
+                custom={i}
+                className="glass-card p-8 text-center hover:-translate-y-1 transition-transform duration-300"
+              >
+                <div className="w-14 h-14 rounded-2xl accent-gradient flex items-center justify-center mx-auto mb-5">
+                  <s.icon className="h-6 w-6 text-primary-foreground" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Upload Section */}
+      <section id="upload" className="py-20">
+        <div className="container mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+            >
+              <motion.h2 variants={fadeUp} custom={0} className="text-3xl md:text-4xl font-bold text-foreground">
+                Transform Your Smile Today
+              </motion.h2>
+              <motion.div
+                variants={fadeUp}
+                custom={1}
+                className="mt-8"
+              >
+                <div
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={onDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="glass-card p-12 border-2 border-dashed border-border hover:border-primary/40 transition-colors cursor-pointer text-center"
+                >
+                  <Upload className="h-12 w-12 text-primary mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    Drag and drop your photo here
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    JPG, PNG, WEBP, HEIC (Max 10MB).
+                  </p>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic"
+                    onChange={onFileChange}
+                    className="hidden"
+                    aria-label="Upload photo"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+            >
+              <motion.div variants={fadeUp} custom={0} className="glass-card p-8">
+                <h3 className="text-lg font-semibold text-foreground mb-5">Tips for Best Results</h3>
+                <div className="space-y-4">
+                  {tips.map((tip, i) => (
+                    <div key={tip} className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <Sun className="h-4 w-4 text-primary" />
+                      </div>
+                      <span className="text-sm text-foreground">{tip}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Visualizing Matters */}
+      <section id="features" className="py-20">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-14">
+            <motion.h2 variants={fadeUp} custom={0} className="text-3xl md:text-4xl font-bold text-foreground">
+              Why Visualizing Matters
+            </motion.h2>
+          </motion.div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {whyCards.map((c, i) => (
+              <motion.div
+                key={c.title}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
@@ -118,90 +289,26 @@ const Index = () => {
                 custom={i}
                 className="glass-card p-8 hover:-translate-y-1 transition-transform duration-300"
               >
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-3xl font-bold text-primary/30">{s.num}</span>
-                  <div className="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center">
-                    <s.icon className="h-5 w-5 text-primary-foreground" />
-                  </div>
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                  <c.icon className="h-5 w-5 text-primary" />
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">{s.title}</h3>
-                <p className="text-sm text-muted-foreground">{s.desc}</p>
+                <h3 className="font-semibold text-foreground mb-2">{c.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{c.desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="py-20">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mb-14">
-            <motion.h2 variants={fadeUp} custom={0} className="text-3xl md:text-4xl font-bold text-foreground">
-              Powerful Features
-            </motion.h2>
-          </motion.div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((f, i) => (
-              <motion.div
-                key={f.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-                className="glass-card p-6 hover:-translate-y-1 transition-transform duration-300 group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <f.icon className="h-5 w-5 text-primary" />
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
-                <p className="text-sm text-muted-foreground">{f.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* For Dentists */}
-      <section id="for-dentists" className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <motion.h2 variants={fadeUp} custom={0} className="text-3xl md:text-4xl font-bold text-foreground">
-                Built for Dental Professionals Too
-              </motion.h2>
-              <motion.p variants={fadeUp} custom={1} className="mt-4 text-muted-foreground leading-relaxed">
-                Use SmileAI as a consultation tool. Show patients their potential results, generate reports, and increase case acceptance rates.
-              </motion.p>
-              <motion.div variants={fadeUp} custom={2} className="mt-6">
-                <Button variant="accent-outline" size="lg" aria-label="Request clinic access">
-                  Request Clinic Access <ArrowRight className="h-4 w-4 ml-1" />
-                </Button>
-              </motion.div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="glass-card p-2 overflow-hidden">
-                <img src={dentistDashboard} alt="Dentist dashboard preview" className="rounded-[12px] w-full" />
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing placeholder anchor */}
-      <section id="pricing" className="py-20">
+      {/* CTA */}
+      <section className="py-20">
         <div className="container mx-auto px-4 text-center">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }}>
             <motion.h2 variants={fadeUp} custom={0} className="text-3xl md:text-4xl font-bold text-foreground">
-              Start For Free
+              Ready to See Your Future Smile?
             </motion.h2>
             <motion.p variants={fadeUp} custom={1} className="mt-3 text-muted-foreground max-w-md mx-auto">
-              Try your first smile simulation completely free. No credit card required.
+              Start your free simulation today. No sign-up required.
             </motion.p>
             <motion.div variants={fadeUp} custom={2} className="mt-8">
               <Link to="/analysis">
