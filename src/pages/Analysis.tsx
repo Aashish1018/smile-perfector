@@ -152,27 +152,27 @@ const Analysis = () => {
               className="space-y-6"
             >
               {/* Header: Before & After */}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
                 <h2 className="text-lg font-semibold text-foreground">Before & After Transformation</h2>
-                <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium self-start sm:self-auto">
                   <Sparkles className="h-3 w-3" />
                   Full HD AI Enhanced
                 </div>
               </div>
 
-              <div className="grid lg:grid-cols-5 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 {/* Left: Before/After + Tabs */}
                 <div className="lg:col-span-3 space-y-4">
                   <BeforeAfterSlider
                     beforeSrc={imageUrl!}
                     afterFilter={cssFilters[activeTab]}
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                     {tabs.map((t) => (
                       <button
                         key={t.id}
                         onClick={() => setActiveTab(t.id)}
-                        className={`flex-1 py-2.5 text-sm font-medium rounded-[12px] transition-all ${
+                        className={`w-[calc(50%-0.25rem)] sm:flex-1 py-2.5 text-xs sm:text-sm font-medium rounded-[12px] transition-all ${
                           activeTab === t.id
                             ? "bg-primary text-primary-foreground"
                             : "glass-card text-muted-foreground hover:text-foreground"
@@ -186,6 +186,7 @@ const Analysis = () => {
                   <Button
                     variant="outline"
                     size="sm"
+                    className="w-full sm:w-auto mt-2"
                     onClick={() => {
                       setImageUrl(null);
                       setResult(null);
@@ -204,7 +205,7 @@ const Analysis = () => {
 
               {/* Bottom Row */}
               {result && (
-                <div className="grid lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <JawSymmetryCard />
                   <RecommendedTreatment onBook={() => setAuthOpen(true)} />
                 </div>
