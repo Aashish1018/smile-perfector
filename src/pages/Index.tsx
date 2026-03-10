@@ -103,7 +103,7 @@ const Index = () => {
         <div className="hero-blob top-1/3 left-1/4 -translate-x-1/2 -translate-y-1/2" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div initial="hidden" animate="visible" className="max-w-xl">
+            <motion.div initial="hidden" animate="visible" className="max-w-xl text-center lg:text-left mx-auto lg:mx-0">
               <motion.h1
                 variants={fadeUp}
                 custom={0}
@@ -114,29 +114,29 @@ const Index = () => {
               <motion.p
                 variants={fadeUp}
                 custom={1}
-                className="mt-5 text-lg text-muted-foreground leading-relaxed"
+                className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed"
               >
                 Experience the power of AI-driven dental simulations. See your perfect, confident smile before you even start your journey.
               </motion.p>
-              <motion.div variants={fadeUp} custom={2} className="mt-8 flex flex-wrap gap-4">
-                <Link to="/analysis">
-                  <Button variant="accent" size="xl" aria-label="Start simulation">
+              <motion.div variants={fadeUp} custom={2} className="mt-8 flex flex-col sm:flex-row flex-wrap gap-4 justify-center lg:justify-start">
+                <Link to="/analysis" className="w-full sm:w-auto">
+                  <Button variant="accent" size="xl" className="w-full" aria-label="Start simulation">
                     Start Simulation
                   </Button>
                 </Link>
-                <Button variant="outline" size="xl" onClick={() => setAuthOpen(true)} aria-label="Sign in">
+                <Button variant="outline" size="xl" className="w-full sm:w-auto" onClick={() => setAuthOpen(true)} aria-label="Sign in">
                   Sign In
                 </Button>
               </motion.div>
-              <motion.div variants={fadeUp} custom={3} className="mt-8 flex items-center gap-6">
+              <motion.div variants={fadeUp} custom={3} className="mt-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-center lg:justify-start">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" />
+                  <Clock className="h-4 w-4 text-primary flex-shrink-0" />
                   <span className="text-sm text-muted-foreground">Instant results in under 60 seconds</span>
                 </div>
               </motion.div>
-              <motion.div variants={fadeUp} custom={4} className="mt-3 flex items-center gap-2">
-                <Shield className="h-4 w-4 text-primary" />
-                <span className="text-sm text-muted-foreground">Privacy focused & secure data handling</span>
+              <motion.div variants={fadeUp} custom={4} className="mt-3 flex items-center gap-2 justify-center lg:justify-start">
+                <Shield className="h-4 w-4 text-primary flex-shrink-0" />
+                <span className="text-sm text-muted-foreground text-center sm:text-left">Privacy focused & secure data handling</span>
               </motion.div>
             </motion.div>
 
